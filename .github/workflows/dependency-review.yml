@@ -31,5 +31,12 @@ jobs:
       - name: Generate a temporary dependency lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit
 
-      - name: Audit direct and transitive dependencies
-        run: npm audit --audit-level=high
+      - name: Block high and critical production dependency vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Report full dependency tree vulnerabilities
+        continue-on-error: true
+        run: |
+          npm audit --audit-level=high || {
+            echo "::warning::Development/tooling dependency vulnerabilities are present. Review the npm audit report; do not force major upgrades without compatibility validation."
+          }
