@@ -37,6 +37,9 @@ jobs:
       - name: Block high and critical production dependency vulnerabilities
         run: npm audit --prefix .audit-production --audit-level=high
 
+      - name: Generate full dependency lockfile for advisory report
+        run: npm install --package-lock-only --ignore-scripts --no-audit
+
       - name: Report full dependency tree vulnerabilities
         continue-on-error: true
         run: |
