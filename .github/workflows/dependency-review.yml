@@ -28,11 +28,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Generate a temporary dependency lockfile
-        run: npm install --package-lock-only --omit=dev --ignore-scripts --no-audit
+      - name: Generate a production-only dependency manifest and lockfile
+        run: |
+          mkdir -p .audit-production
+          node -e 'const fs = require("node:fs"); const pkg = require("./package.json"); fs.writeFileSync(".audit-production/package.json", JSON.stringify({ name: pkg.name + "-production-audit", private: true, dependencies: pkg.dependencies || {} }, null, 2) + "\\n");'
+          npm install --prefix .audit-production --package-lock-only --ignore-scripts --no-audit
 
       - name: Block high and critical production dependency vulnerabilities
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --prefix .audit-production --audit-level=high
 
       - name: Report full dependency tree vulnerabilities
         continue-on-error: true
