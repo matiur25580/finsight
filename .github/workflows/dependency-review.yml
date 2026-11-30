@@ -29,7 +29,7 @@ jobs:
           node-version: 22
 
       - name: Generate a temporary dependency lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit
+        run: npm install --package-lock-only --omit=dev --ignore-scripts --no-audit
 
       - name: Block high and critical production dependency vulnerabilities
         run: npm audit --omit=dev --audit-level=high
